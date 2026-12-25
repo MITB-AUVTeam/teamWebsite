@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AUV-MITB | Autonomous Underwater Vehicle Team, MIT Bengaluru</title>
   <meta name="description" content="Team AUV MIT-B designs and builds autonomous underwater vehicles at MIT Bengaluru and competes at the international RoboSub competition." />
-  <meta name="theme-color" content="#030712" />
+  <meta name="theme-color" content="#f4f5f3" />
   <!-- Share cards (WhatsApp, LinkedIn, X). The build makes /og-image.jpg absolute from
        SITE_URL or the Vercel domain; see seo() in vite.config.ts. -->
   <meta property="og:type" content="website" />
@@ -20,10 +20,8 @@
   <meta name="twitter:title" content="AUV-MITB | Autonomous Underwater Vehicle Team, MIT Bengaluru" />
   <meta name="twitter:description" content="Team AUV MIT-B designs and builds autonomous underwater vehicles at MIT Bengaluru and competes at the international RoboSub competition." />
   <meta name="twitter:image" content="/og-image.jpg" />
+  <link rel="preload" href="/src/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" type="image/png" href="/logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -38,9 +36,62 @@
       "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN" }
     }
   </script>
+  <!-- Opening curtain, first visit to the home page only. Inline so it is up before anything else loads. -->
+  <style>
+    #intro { display: none; }
+    html.intro { overflow: hidden; }
+    html.intro #intro { display: block; position: fixed; inset: 0; z-index: 100; }
+    #intro i { position: absolute; top: 0; bottom: -1px; left: calc(var(--i) * 20%); width: calc(20% + 1px); background: #0b0d0e; }
+    #intro p { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0 1.25rem; color: #f4f5f3; font: 500 clamp(1.375rem, 2.4vw, 2.25rem)/1.2 Archivo, Arial, sans-serif; letter-spacing: -0.02em; white-space: pre; }
+    #intro span { opacity: 0; animation: intro-in 0.4s ease-out calc(0.05s + var(--i) * 0.022s) forwards; }
+    html.intro-lift #intro span { opacity: 1; animation: intro-out 0.2s ease-in calc(var(--i) * 0.007s) forwards; }
+    html.intro-lift #intro i { animation: intro-up 0.65s cubic-bezier(0.76, 0, 0.24, 1) calc(0.2s + (4 - var(--i)) * 0.06s) forwards; }
+    @keyframes intro-in { to { opacity: 1; } }
+    @keyframes intro-out { to { opacity: 0; } }
+    @keyframes intro-up { to { transform: translateY(-101%); } }
+  </style>
 </head>
 
-<body class="dark bg-[#020617] text-slate-50">
+<body>
+  <div id="intro" aria-hidden="true"></div>
+  <script>
+    (function () {
+      var LINE = "Autonomy runs deep.";
+      var root = document.documentElement, seen = false;
+      try {
+        // Once per visit. The dev server replays it on every load, for working on it.
+        seen = sessionStorage.getItem("intro") && !/^(localhost|127\.)/.test(location.hostname);
+        sessionStorage.setItem("intro", "1");
+      } catch (e) {}
+      if (seen || location.pathname !== "/" || location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      var box = document.getElementById("intro"), text = document.createElement("p"), i;
+      for (i = 0; i < 5; i++) box.appendChild(document.createElement("i")).style.setProperty("--i", i);
+      LINE.split("").forEach(function (c, n) {
+        var s = text.appendChild(document.createElement("span"));
+        s.textContent = c;
+        s.style.setProperty("--i", n);
+      });
+      box.appendChild(text);
+      root.classList.add("intro");
+
+      var ready = false, read = false, lifted = false;
+      var skips = ["pointerdown", "keydown", "wheel", "touchmove"];
+      function lift() {
+        if (lifted) return;
+        lifted = true;
+        skips.forEach(function (t) { removeEventListener(t, lift); });
+        root.classList.add("intro-lift");
+        setTimeout(function () { dispatchEvent(new Event("intro:lift")); }, 450); // just before the title is uncovered
+        setTimeout(function () { root.classList.remove("intro", "intro-lift"); box.remove(); }, 1100);
+      }
+      function check() { if (ready && read) lift(); }
+      addEventListener("intro:ready", function () { ready = true; check(); });
+      setTimeout(function () { read = true; check(); }, 1100); // long enough to read the line
+      setTimeout(lift, 2500); // never hold a visitor longer than this
+      skips.forEach(function (t) { addEventListener(t, lift, { passive: true }); });
+    })();
+  </script>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { ROUTES } from './src/lib/routes';
@@ -25,7 +26,14 @@ function seo(siteUrl: string | undefined): Plugin {
       const lines = ['User-agent: *', 'Allow: /'];
       if (base) {
         lines.push(`Sitemap: ${base}/sitemap.xml`);
-        const urls = Object.keys(ROUTES)
+        // Articles hosted on this site, read from the data file by slug
+        const source = fs.readFileSync(path.resolve(__dirname, 'src/data/posts.ts'), 'utf8');
+        const articles = source
+          .split(/^\s*slug: /m)
+          .slice(1)
+          .filter((entry) => !/^\s*externalLink: /m.test(entry))
+          .map((entry) => `/media/${entry.split('"')[1]}`);
+        const urls = [...Object.keys(ROUTES), ...articles]
           .map((route) => `  <url><loc>${base}${route === '/' ? '/' : route}</loc></url>`)
           .join('\n');
         this.emitFile({
@@ -47,9 +55,6 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       seo(env.SITE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`) || undefined),
     ],
-    define: {
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

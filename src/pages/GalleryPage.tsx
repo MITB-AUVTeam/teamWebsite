@@ -1,149 +1,89 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { Footer } from "@/components/Footer";
-import { PageHeader } from "@/components/ui/page-header";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { useLenis } from "@/components/ui/smooth-scroll";
-import { Lightbox, type LightboxImage } from "@/components/gallery/lightbox";
-import { FeatureReel } from "@/components/gallery/feature-reel";
-import { DriftMasonry } from "@/components/gallery/drift-masonry";
-import { archiveImages, featured, filterCounts, filters, isVideo, type GalleryItem } from "@/components/gallery/data";
-import { cn } from "@/lib/utils";
-import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { useEffect, useMemo, useState } from "react";
+import { PageIntro } from "@/components/PageIntro";
+import { Clip } from "@/components/Clip";
+import { FilterBar } from "@/components/FilterBar";
+import { Lightbox } from "@/components/Lightbox";
+import { archiveImages, filterCounts, filters, isVideo, thumbOf, type GalleryItem } from "@/data/gallery";
+import { deuterium, hydrogen } from "@/data/vehicles";
 
-const frameNumber = new Map(archiveImages.map((item, i) => [item, i + 1]));
-const frameOf = (item: GalleryItem) => frameNumber.get(item) ?? 0;
-const pad = (n: number) => String(n).padStart(3, "0");
+const PAGE = 24;
+const posters: Record<string, string> = Object.fromEntries([deuterium.clip, hydrogen.clip].map((c) => [c.src, c.poster]));
 
-export function GalleryPage() {
+function useColumnCount() {
+  const get = () => (window.innerWidth >= 1200 ? 4 : window.innerWidth >= 768 ? 3 : 2);
+  const [count, setCount] = useState(get);
+  useEffect(() => {
+    const onResize = () => setCount(get());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  return count;
+}
+
+export default function GalleryPage() {
   const [filter, setFilter] = useState("all");
-  const [viewer, setViewer] = useState<{ images: LightboxImage[]; index: number } | null>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const archive = useRef<HTMLElement>(null);
-  const lenis = useLenis();
+  const [limit, setLimit] = useState(PAGE);
+  const [open, setOpen] = useState<number | null>(null);
+  const count = useColumnCount();
 
-  const visible = useMemo(
-    () => (filter === "all" ? archiveImages : archiveImages.filter((i) => i.category === filter)),
-    [filter],
-  );
-  // The lightbox browses the stills in the current filter; videos play inline.
-  const stills = useMemo(() => visible.filter((i) => !isVideo(i.src)), [visible]);
+  const matching = useMemo(() => (filter === "all" ? archiveImages : archiveImages.filter((i) => i.category === filter)), [filter]);
+  const visible = useMemo(() => matching.slice(0, limit), [matching, limit]);
+  // The viewer browses the stills in the current filter; clips play where they are.
+  const stills = useMemo(() => matching.filter((i) => !isVideo(i.src)), [matching]);
 
-  const onLightbox = useCallback(
-    (i: number | null) => setViewer((v) => (v && i !== null ? { ...v, index: i } : null)),
-    [],
-  );
-
-  const pickFilter = (value: string) => {
-    setFilter(value);
-    // If the bar is stuck partway down the wall, return to the top of the archive.
-    const el = archive.current;
-    if (el && el.getBoundingClientRect().top < 0) {
-      if (lenis) lenis.scrollTo(el, { offset: -40 });
-      else el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  // Header counters tick up once per visit.
-  useGSAP(
-    () => {
-      if (prefersReducedMotion()) return;
-      gsap.utils.toArray<HTMLElement>(".g-count", root.current).forEach((el) => {
-        const counter = { v: 0 };
-        gsap.to(counter, {
-          v: Number(el.dataset.count ?? 0),
-          duration: 2,
-          delay: 0.6,
-          ease: "power3.out",
-          onUpdate: () => {
-            el.textContent = String(Math.round(counter.v));
-          },
-        });
-      });
-    },
-    { scope: root },
-  );
+  // Each photo goes to the shortest column so far, so the wall ends evenly.
+  const columns = useMemo(() => {
+    const cols: GalleryItem[][] = Array.from({ length: count }, () => []);
+    const heights = new Array<number>(count).fill(0);
+    visible.forEach((item) => {
+      const c = heights.indexOf(Math.min(...heights));
+      cols[c].push(item);
+      heights[c] += item.ratio + 0.05;
+    });
+    return cols;
+  }, [visible, count]);
 
   return (
-    <div ref={root} className="flex min-h-screen flex-col">
-      <PageHeader
-        eyebrow="Gallery"
-        title="Life in and"
-        // Non-breaking space: "the" always wraps together with "water."
-        accent="around the water."
-        description="A visual journey through our team's projects, events, and achievements, from late nights in the workshop to RoboSub 2026 in California."
-      >
-        <dl className="flex gap-10 text-sm">
-          <div>
-            <dt className="font-mono text-xs text-slate-400">Moments</dt>
-            <dd data-count={archiveImages.length} className="g-count mt-1 text-4xl font-semibold tracking-[-0.04em] tabular-nums text-white">{archiveImages.length}</dd>
-          </div>
-          <div>
-            <dt className="font-mono text-xs text-slate-400">Collections</dt>
-            <dd data-count={filters.length - 1} className="g-count mt-1 text-4xl font-semibold tracking-[-0.04em] tabular-nums text-white">{filters.length - 1}</dd>
-          </div>
-        </dl>
-      </PageHeader>
+    <>
+      <PageIntro title="Life in and around the water.">
+        <p>From late nights in the workshop to pool tests and RoboSub 2026 in California.</p>
+      </PageIntro>
 
-      <FeatureReel onOpen={(index) => setViewer({ images: featured, index })} />
-
-      <section ref={archive} id="archive" className="relative flex-1 scroll-mt-28 pt-20 pb-24 md:pt-28 md:pb-32">
-        <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-          <SectionHeading
-            eyebrow="Archive"
-            title="Every frame,"
-            accent="in one place."
-            description="Browse our vehicles, team moments, and underwater testing footage."
-            className="mb-10 md:mb-12"
-          />
-
-          {/* Filter bar: sticks under the navbar while you browse the wall */}
-          <div className="sticky top-[84px] z-20 -mx-2 mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#020617]/95 p-2 md:top-[92px]">
-            <div role="group" aria-label="Filter archive" className="no-scrollbar flex gap-1 overflow-x-auto">
-              {filters.map((f) => {
-                const active = filter === f.value;
-                return (
-                  <button
-                    key={f.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => pickFilter(f.value)}
-                    className={cn(
-                      "relative inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-4 text-sm transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tone",
-                      active ? "text-slate-950" : "text-slate-300 hover:text-white",
-                    )}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="gallery-filter"
-                        className="absolute inset-0 rounded-xl bg-white"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      />
-                    )}
-                    <span className="relative">{f.label}</span>
-                    <span className={"relative font-mono text-[11px] tabular-nums text-slate-500"}>
-                      {filterCounts[f.value]}
-                    </span>
+      <section id="archive" aria-label="Photographs" className="wrap pb-[var(--section)]">
+        <FilterBar
+          label="Filter photographs"
+          options={filters.map((f) => ({ ...f, count: filterCounts[f.value] }))}
+          value={filter}
+          onChange={(v) => {
+            setFilter(v);
+            setLimit(PAGE);
+          }}
+        />
+        <div className="mt-8 flex items-start gap-2 md:gap-4">
+          {columns.map((col, c) => (
+            <div key={c} className="flex min-w-0 flex-1 flex-col gap-2 md:gap-4">
+              {col.map((item) =>
+                isVideo(item.src) ? (
+                  <Clip key={item.src} title={item.alt} src={item.src} poster={posters[item.src]} />
+                ) : (
+                  <button key={item.src} type="button" onClick={() => setOpen(stills.indexOf(item))} aria-label={`Open photograph: ${item.alt}`} className="block w-full bg-plate">
+                    <img src={thumbOf(item.src)} alt={item.alt} loading="lazy" decoding="async" style={{ aspectRatio: `1 / ${item.ratio}` }} className="w-full object-cover" />
                   </button>
-                );
-              })}
+                ),
+              )}
             </div>
-            <p aria-live="polite" className="hidden px-3 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 sm:block">
-              Showing <span className="tabular-nums text-cyan-200">{pad(visible.length)}</span> / {pad(archiveImages.length)} frames
-            </p>
-          </div>
-
-          <DriftMasonry
-            items={visible}
-            frameOf={frameOf}
-            revealKey={filter}
-            onOpen={(item) => setViewer({ images: stills, index: stills.indexOf(item) })}
-          />
+          ))}
         </div>
+        {matching.length > limit && (
+          <div className="mt-14 text-center">
+            <button type="button" onClick={() => setLimit(matching.length)} className="button button-quiet">
+              Show all {matching.length}
+            </button>
+          </div>
+        )}
       </section>
 
-      <Lightbox images={viewer?.images ?? []} index={viewer ? viewer.index : null} onChange={onLightbox} />
-      <Footer />
-    </div>
+      <Lightbox images={stills} index={open} onChange={setOpen} />
+    </>
   );
 }

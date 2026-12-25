@@ -11,9 +11,12 @@ const setMeta = (attr: "name" | "property", key: string, content: string) => {
   tag.content = content;
 };
 
-/** Keeps the tab title, description and share-card tags in step with the page. */
-export function usePageMeta({ title, description }: RouteMeta) {
+/** Keeps the tab title, description and share-card tags in step with the page. Pass null to leave them alone. */
+export function usePageMeta(meta: RouteMeta | null) {
+  const title = meta?.title;
+  const description = meta?.description;
   useEffect(() => {
+    if (!title || !description) return;
     document.title = title;
     setMeta("name", "description", description);
     setMeta("property", "og:title", title);
@@ -21,5 +24,8 @@ export function usePageMeta({ title, description }: RouteMeta) {
     setMeta("property", "og:url", window.location.href);
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", description);
+    // The built page carries one canonical, for the home page; point it at this one instead.
+    const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = window.location.origin + window.location.pathname;
   }, [title, description]);
 }

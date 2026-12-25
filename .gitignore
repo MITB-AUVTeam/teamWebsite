@@ -7,3 +7,6 @@ coverage/
 .env*
 !.env.example
 ._*
+
+# Full CAD source: over GitHub's 100 MB limit, and private
+src/assets/model/

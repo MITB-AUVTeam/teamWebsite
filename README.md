@@ -22,10 +22,9 @@ The official website for the Autonomous Underwater Vehicle team at MIT Bengaluru
 - **React 19** with **TypeScript**
 - **Vite** (build tool, dev server runs on port 3000)
 - **Tailwind CSS v4** (styling)
-- **Framer Motion** and **GSAP** (animations)
 - **React Router v7** (client-side routing)
-- **Radix UI** and **Shadcn UI** (component primitives)
-- **Lenis** (smooth scrolling)
+- **GSAP** (scroll and headline animation, `src/lib/motion.ts`) and **Lenis** (smooth scrolling)
+- **Hairline** (interactive line figures)
 - **EmailJS** (contact form)
 - **Vercel Analytics** (deployed on Vercel)
 
@@ -36,9 +35,16 @@ The official website for the Autonomous Underwater Vehicle team at MIT Bengaluru
 ```
 src/
   pages/        # One file per route
-  components/   # Reusable UI components and layout pieces
-  assets/       # Images, team photos, sponsor logos
+  components/   # Shared components. The subfolders hold the previous design and are unused
+  data/         # Team, articles, vehicles, gallery, partners and contact details
+  lib/          # Routes, page metadata, image helper
+  assets/site/  # Photographs used in the layout, as sized .webp files
+  index.css     # Design tokens and base styles
 ```
+
+**Updating content:** edit the files in `src/data/`. A new article needs an entry in `posts.ts`; a new
+member needs one in `team.ts` and a square portrait in `src/assets/portraits/`. The next competition is
+set in `src/lib/mission.ts`, and recruitment status at the top of `src/pages/TeamPage.tsx`.
 
 ---
 

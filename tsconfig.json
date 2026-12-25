@@ -22,5 +22,7 @@
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
-  }
+  },
+  "include": ["src", "vite.config.ts"],
+  "exclude": ["src/components/*/**", "src/lib/gsap.ts", "src/lib/team-images.ts"]
 }

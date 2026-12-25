@@ -1,174 +1,204 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { PillButton } from "@/components/ui/pill-button";
-import { RollText } from "@/components/ui/roll-text";
-import logoImg from "../assets/hero_parallax/b0b02181d3064ccfa838a5b7d18e44696ad67457.png";
+import { ChevronDown } from "lucide-react";
+import { Photo } from "@/components/Photo";
+import { vehicles } from "@/data/vehicles";
+import mark from "@/assets/site/mark.webp";
 
 const LINKS = [
-  { name: "About", url: "/about" },
-  { name: "Vehicles", url: "/vehicles" },
-  { name: "Team", url: "/team" },
-  { name: "Gallery", url: "/gallery" },
-  { name: "Media", url: "/media" },
-  { name: "Sponsors", url: "/sponsors" },
+  { label: "About", to: "/about" },
+  { label: "Vehicles", to: "/vehicles" },
+  { label: "Team", to: "/team" },
+  { label: "Gallery", to: "/gallery" },
+  { label: "Media", to: "/media" },
+  { label: "Sponsors", to: "/sponsors" },
 ];
 
-const MOBILE_LINKS = [{ name: "Home", url: "/" }, ...LINKS, { name: "Contact", url: "/contact" }];
+/** The team's mark: inked for paper, or white for the menu. */
+function Mark({ light }: { light?: boolean }) {
+  return <img src={mark} alt="" width={320} height={124} className={cn("h-6 w-auto", !light && "invert")} />;
+}
 
-const normalize = (p: string) => p.replace(/\/$/, "").toLowerCase() || "/";
-
-/**
- * Minimal floating header: tucks away while scrolling down, returns on the way
- * up, and gains a frosted backing once the page has moved.
- */
-export function Navbar() {
+/** The Vehicles link with a sheet of the vehicles under it. Opens on hover, or with its own button. */
+function VehiclesMenu({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const { scrollY } = useScroll();
-  const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-
-  // Fires every scroll frame: only touch state when a flag actually flips, so the
-  // header doesn't re-render all the way down the page.
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    const nextScrolled = y > 24;
-    const nextHidden = y > 240 && y > prev && !open;
-    if (nextScrolled !== scrolled) setScrolled(nextScrolled);
-    if (nextHidden !== hidden) setHidden(nextHidden);
-  });
-
+  const item = useRef<HTMLLIElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => setOpen(false), [pathname]);
-
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (item.current?.contains(document.activeElement)) button.current?.focus();
+      setOpen(false);
+    };
+    const onPress = (e: PointerEvent) => !item.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress);
     return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress);
     };
   }, [open]);
 
-  const active = normalize(pathname);
+  return (
+    <li
+      ref={item}
+      className="flex h-[var(--nav)] items-center"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
+      onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+    >
+      {children}
+      <button
+        ref={button}
+        type="button"
+        aria-label="Choose a vehicle"
+        aria-expanded={open}
+        aria-controls="vehicles-sheet"
+        // With a mouse the sheet is already open by the time of a click; keep it so.
+        onClick={(e) => setOpen(e.detail > 0 && window.matchMedia("(hover: hover)").matches ? true : !open)}
+        className="-mr-2 flex h-11 w-6 items-center justify-center text-muted hover:text-ink"
+      >
+        <ChevronDown aria-hidden="true" className={cn("h-3.5 w-3.5 transition-transform duration-300", open && "rotate-180")} />
+      </button>
+      <div id="vehicles-sheet" data-open={open || undefined} className="sheet absolute inset-x-0 top-full border-b border-line bg-paper">
+        <ul className="wrap grid grid-cols-[1fr_1fr_auto] gap-x-[clamp(1.5rem,4vw,4rem)] py-8">
+          {vehicles.map((v) => (
+            <li key={v.slug}>
+              <Link to={`/vehicles/${v.slug}`} onClick={() => setOpen(false)} className="group grid grid-cols-[11rem_1fr] items-center gap-6">
+                <Photo name={v.photo} alt="" ratio="4 / 3" sizes="11rem" />
+                <span>
+                  <span className="block text-sub font-medium group-hover:text-accent">{v.name}</span>
+                  <span className="mt-1 block text-[0.9375rem] leading-snug text-muted">{v.tagline}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+          <li className="flex flex-col items-start justify-center gap-3 text-[0.9375rem]">
+            <Link to="/vehicles" onClick={() => setOpen(false)} className="draw py-1">Compare the two</Link>
+            <Link to="/vehicles/deuterium#tdr" onClick={() => setOpen(false)} className="draw py-1">Design report</Link>
+          </li>
+        </ul>
+      </div>
+    </li>
+  );
+}
+
+export function Navbar() {
+  const { pathname } = useLocation();
+  const menu = useRef<HTMLDialogElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => menu.current?.close(), [pathname]);
+
+  // A menu left open while the window grows to desktop would trap the page behind it.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const close = () => wide.matches && menu.current?.close();
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, []);
+
+  const openMenu = () => {
+    menu.current?.showModal();
+    setOpen(true);
+    document.documentElement.style.overflow = "hidden";
+  };
+  const onClose = () => {
+    setOpen(false);
+    document.documentElement.style.overflow = "";
+  };
 
   return (
-    <>
-      <motion.header
-        animate={{ y: hidden ? "-120%" : "0%" }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed inset-x-0 top-0 z-[10000] px-3 pt-3 sm:px-5 sm:pt-4"
-      >
-        <nav
-          aria-label="Main"
-          className={cn(
-            "mx-auto flex h-16 max-w-7xl items-center justify-between rounded-full pl-5 pr-2 transition duration-300",
-            scrolled || open
-              ? "border border-white/[0.08] bg-[#030712]/80 backdrop-blur-md"
-              : "border border-transparent bg-transparent",
-          )}
-        >
-          <Link to="/" className="flex items-center gap-3" aria-label="AUV-MITB home">
-            <img src={logoImg} alt="" className="h-9 w-auto object-contain" />
-          </Link>
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-40 border-b bg-paper transition-colors duration-300",
+        scrolled ? "border-line" : "border-transparent",
+      )}
+    >
+      <nav aria-label="Main" className="wrap flex h-[var(--nav)] items-center justify-between">
+        <Link to="/" aria-label="AUV-MITB home" className="flex min-h-11 items-center">
+          <Mark />
+        </Link>
 
-          <ul className="hidden lg:flex items-center gap-1">
-            {LINKS.map((link) => {
-              const isActive = active === link.url;
-              return (
-                <li key={link.url}>
-                  <Link
-                    to={link.url}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "group relative block rounded-full px-4 py-2 text-sm transition-colors duration-300",
-                      isActive ? "text-white" : "text-slate-400 hover:text-white",
-                    )}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-active"
-                        className="absolute inset-0 -z-10 rounded-full bg-white/[0.08]"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      />
-                    )}
-                    <RollText>{link.name}</RollText>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <ul className="hidden items-center gap-8 lg:flex">
+          {LINKS.map((l) => {
+            const link = (
+              <NavLink
+                to={l.to}
+                className={({ isActive }) =>
+                  cn(
+                    "draw block py-1.5 text-[0.9375rem]",
+                    isActive ? "text-ink" : "text-muted hover:text-ink",
+                  )
+                }
+              >
+                {l.label}
+              </NavLink>
+            );
+            return l.to === "/vehicles" ? <VehiclesMenu key={l.to}>{link}</VehiclesMenu> : <li key={l.to}>{link}</li>;
+          })}
+        </ul>
 
-          <div className="flex items-center gap-2">
-            <PillButton to="/contact" className="hidden sm:inline-flex h-11 px-5">
-              Get in touch
-            </PillButton>
-            <button
-              type="button"
-              onClick={() => setOpen((o) => !o)}
-              aria-expanded={open}
-              aria-controls="mobile-menu"
-              aria-label={open ? "Close menu" : "Open menu"}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/10 lg:hidden"
-            >
-              <span className={cn("absolute h-px w-4 bg-white transition-transform duration-300", open ? "rotate-45" : "-translate-y-[3px]")} />
-              <span className={cn("absolute h-px w-4 bg-white transition-transform duration-300", open ? "-rotate-45" : "translate-y-[3px]")} />
+        <Link to="/contact" className="button hidden min-h-10 py-2 lg:inline-flex">
+          Contact
+        </Link>
+        <button type="button" onClick={openMenu} aria-expanded={open} aria-haspopup="dialog" className="-mr-3 min-h-11 px-3 font-medium lg:hidden">
+          Menu
+        </button>
+      </nav>
+
+      {/* A native dialog: focus stays inside, Escape closes it and focus returns to the button. */}
+      <dialog ref={menu} onClose={onClose} aria-label="Menu" className="menu on-dark m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent text-paper lg:hidden">
+        {/* The same five steps as the opening curtain, falling this time */}
+        {[0, 1, 2, 3, 4].map((i) => (
+          <i key={i} className="menu-step" style={{ "--i": i } as CSSProperties} />
+        ))}
+        <div className="wrap relative flex h-full flex-col overflow-y-auto pb-8">
+          <div className="flex h-[var(--nav)] shrink-0 items-center justify-between">
+            <Mark light />
+            <button type="button" onClick={() => menu.current?.close()} className="-mr-3 min-h-11 px-3 font-medium">
+              Close
             </button>
           </div>
-        </nav>
-      </motion.header>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={{ clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-0 z-[9999] flex flex-col bg-[#030712] px-6 pb-10 pt-28 lg:hidden"
-          >
-            <ul className="flex flex-1 flex-col justify-center gap-1">
-              {MOBILE_LINKS.map((link, i) => {
-                const isActive = active === link.url;
-                return (
-                  <li key={link.url} className="overflow-hidden">
-                    <motion.div
-                      initial={{ y: "100%" }}
-                      animate={{ y: 0 }}
-                      exit={{ y: "100%" }}
-                      transition={{ duration: 0.6, delay: 0.15 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                      <Link
-                        to={link.url}
-                        aria-current={isActive ? "page" : undefined}
-                        className={cn(
-                          "flex items-baseline gap-4 py-1.5 text-4xl sm:text-5xl font-semibold tracking-tight transition-colors",
-                          isActive ? "text-white" : "text-slate-500 hover:text-white",
-                        )}
-                      >
-                        <span className="w-6 text-xs font-normal tabular-nums text-slate-500">{String(i + 1).padStart(2, "0")}</span>
-                        {isActive ? <span className="font-serif italic font-normal text-water">{link.name}</span> : link.name}
+          <ul className="mt-6">
+            {[...LINKS, { label: "Contact", to: "/contact" }].map((l, i) => (
+              <li key={l.to} className="menu-row border-t border-deep-line last:border-b" style={{ "--i": i } as CSSProperties}>
+                <NavLink
+                  to={l.to}
+                  onClick={() => menu.current?.close()}
+                  className={({ isActive }) => cn("block py-3.5 text-[1.75rem] font-medium leading-tight tracking-[-0.02em]", isActive && "underline decoration-1 underline-offset-8")}
+                >
+                  {l.label}
+                </NavLink>
+                {l.to === "/vehicles" && (
+                  <div className="-mt-1.5 flex gap-6 pb-2.5 text-deep-muted">
+                    {vehicles.map((v) => (
+                      <Link key={v.slug} to={`/vehicles/${v.slug}`} onClick={() => menu.current?.close()} className="flex min-h-11 items-center underline decoration-1 underline-offset-4">
+                        {v.name}
                       </Link>
-                    </motion.div>
-                  </li>
-                );
-              })}
-            </ul>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.5 } }}
-              exit={{ opacity: 0 }}
-              className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-6 text-sm text-slate-500"
-            >
-              <a href="mailto:auv.mitb@gmail.com" className="hover:text-white">auv.mitb@gmail.com</a>
-              <span>MIT Bengaluru</span>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          <a href="mailto:auv.mitblr@manipal.edu" className="menu-row mt-auto pt-6 text-deep-muted" style={{ "--i": 7 } as CSSProperties}>
+            auv.mitblr@manipal.edu
+          </a>
+        </div>
+      </dialog>
+    </header>
   );
 }
