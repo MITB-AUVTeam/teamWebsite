@@ -35,7 +35,7 @@ The official website for the Autonomous Underwater Vehicle team at MIT Bengaluru
 ```
 src/
   pages/        # One file per route
-  components/   # Shared components. The subfolders hold the previous design and are unused
+  components/   # Shared components.
   data/         # Team, articles, vehicles, gallery, partners and contact details
   lib/          # Routes, page metadata, image helper
   assets/site/  # Photographs used in the layout, as sized .webp files

@@ -8,9 +8,9 @@ import { EMAIL } from "@/data/contact";
 /** The kinds of support a season needs. Not all of it ends up on the vehicle. */
 const support: PhotoRow[] = [
   { slug: "hardware", name: "Hardware and fabrication", summary: "Components, circuit boards, machining and finished parts for the vehicle.", photo: "hull-inside", alt: "Looking down into Deuterium's open aluminium hull" },
-  { slug: "software", name: "Software and tools", summary: "Licences for design, simulation and analysis.", photo: "mapping", alt: "A screen showing the test pool reconstructed as a 3D map" },
-  { slug: "travel", name: "Travel and shipping", summary: "Flights for the team, freight for the vehicle, and a place to stay near the competition.", photo: "hotel-electronics", alt: "Team members rewiring the vehicle on a hotel room floor" },
-  { slug: "funding", name: "Funding and mentorship", summary: "Entry fees, critical parts, workshop space and advice from people who have done it before.", photo: "whiteboard", alt: "Two members planning at a whiteboard" },
+  { slug: "software", name: "Software and tools", summary: "Licences for design, simulation and analysis.", photo: "robosub-laptops", alt: "Team members working on laptops under a canopy at RoboSub" },
+  { slug: "travel", name: "Travel and shipping", summary: "Flights for the team, freight for the vehicle, and a place to stay near the competition.", photo: "departure", alt: "Seven team members at the airport with the vehicle’s luggage" },
+  { slug: "funding", name: "Funding and mentorship", summary: "Entry fees, critical parts, workshop space and advice from people who have done it before.", photo: "robosub-talk", alt: "A team member talking with people from other teams at RoboSub" },
 ].map((s) => ({ ...s, to: "/contact#contact-form" }));
 
 const reasons = [
@@ -79,8 +79,8 @@ export default function SponsorsPage() {
       <section aria-labelledby="why" className="on-dark bg-deep text-paper">
         <div className="wrap section grid-12 items-end gap-y-14">
           <Photo
-            name="poolside"
-            alt="Team members at the poolside, holding the tether during a test"
+            name="robosub-poolside"
+            alt="Team members at the edge of the RoboSub pool, sponsor logos on the backs of their jerseys"
             ratio="4 / 3"
             sizes="(width >= 64rem) 58vw, 100vw"
             className="col-span-full bg-deep-line lg:col-span-7"

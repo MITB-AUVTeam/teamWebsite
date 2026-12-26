@@ -87,6 +87,37 @@ import robosubHotelElectronics from "@/assets/Gallery/robosub_hotel_electronics.
 import robosubOpeningBriefing from "@/assets/Gallery/robosub_opening_briefing.jpg";
 import robosubWoollettAquaticsCenter from "@/assets/Gallery/robosub_woollett_aquatics_center.jpg";
 import robosubTeamVillage from "@/assets/Gallery/robosub_team_village.jpg";
+import rs26InTheWater from "@/assets/Gallery/rs26_in_the_water.webp";
+import rs26PoolsideCrew from "@/assets/Gallery/rs26_poolside_crew.webp";
+import rs26OnTheTable from "@/assets/Gallery/rs26_on_the_table.webp";
+import rs26NightPool from "@/assets/Gallery/rs26_night_pool.webp";
+import rs26SwimmingOut from "@/assets/Gallery/rs26_swimming_out.webp";
+import rs26Laptops from "@/assets/Gallery/rs26_laptops.webp";
+import rs26AquaticsCentre from "@/assets/Gallery/rs26_aquatics_centre.webp";
+import rs26PoolDeck from "@/assets/Gallery/rs26_pool_deck.webp";
+import rs26TalkingShop from "@/assets/Gallery/rs26_talking_shop.webp";
+import rs26NightTest from "@/assets/Gallery/rs26_night_test.webp";
+import rs26TeamCanopy from "@/assets/Gallery/rs26_team_canopy.webp";
+import rs26CompetitionPool from "@/assets/Gallery/rs26_competition_pool.webp";
+import rs26SwappingCards from "@/assets/Gallery/rs26_swapping_cards.webp";
+import rs26HotelRewire from "@/assets/Gallery/rs26_hotel_rewire.webp";
+import rs26Layover from "@/assets/Gallery/rs26_layover.webp";
+import rs26Explaining from "@/assets/Gallery/rs26_explaining.webp";
+import rs26CameraCheck from "@/assets/Gallery/rs26_camera_check.webp";
+import rs26EveningOut from "@/assets/Gallery/rs26_evening_out.webp";
+import rs26GoodCompany from "@/assets/Gallery/rs26_good_company.webp";
+import rs26HullPacked from "@/assets/Gallery/rs26_hull_packed.webp";
+import rs26ByThePool from "@/assets/Gallery/rs26_by_the_pool.webp";
+import rs26HullOnBed from "@/assets/Gallery/rs26_hull_on_bed.webp";
+import rs26WrappedHull from "@/assets/Gallery/rs26_wrapped_hull.webp";
+import rs26Packing from "@/assets/Gallery/rs26_packing.webp";
+import rs26HotelDesk from "@/assets/Gallery/rs26_hotel_desk.webp";
+import rs26Coast from "@/assets/Gallery/rs26_coast.webp";
+import rs26HotelSelfie from "@/assets/Gallery/rs26_hotel_selfie.webp";
+import rs26AirportNight from "@/assets/Gallery/rs26_airport_night.webp";
+import rs26PoolRun from "@/assets/Gallery/rs26_pool_run.mp4";
+import rs26Recovery from "@/assets/Gallery/rs26_recovery.mp4";
+import rs26Inspection from "@/assets/Gallery/rs26_inspection.mp4";
 
 export interface GalleryItem {
   src: string;
@@ -98,6 +129,37 @@ export interface GalleryItem {
 
 export const archiveImages: GalleryItem[] = [
   // RoboSub 2026: Irvine, California
+  { src: rs26InTheWater, ratio: 1.333, category: "robosub", alt: "Holding Deuterium at the surface of the RoboSub pool" },
+  { src: rs26PoolsideCrew, ratio: 0.75, category: "robosub", alt: "The team at the edge of the RoboSub pool" },
+  { src: rs26OnTheTable, ratio: 0.75, category: "robosub", alt: "The team and event crew around Deuterium" },
+  { src: rs26NightPool, ratio: 0.449, category: "robosub", alt: "Deuterium open beside a lit pool at night" },
+  { src: rs26PoolRun, ratio: 1.778, category: "robosub", alt: "Deuterium out in the RoboSub pool" },
+  { src: rs26SwimmingOut, ratio: 1.333, category: "robosub", alt: "Swimming out to Deuterium" },
+  { src: rs26Laptops, ratio: 0.75, category: "robosub", alt: "Working on laptops under the team canopy" },
+  { src: rs26AquaticsCentre, ratio: 0.75, category: "robosub", alt: "Eight of the team at the William Woollett Jr. Aquatics Center" },
+  { src: rs26PoolDeck, ratio: 0.75, category: "robosub", alt: "Running the vehicle from the pool deck" },
+  { src: rs26Recovery, ratio: 1.778, category: "robosub", alt: "A diver bringing Deuterium back" },
+  { src: rs26TalkingShop, ratio: 0.666, category: "robosub", alt: "Talking with members of other teams" },
+  { src: rs26NightTest, ratio: 0.449, category: "robosub", alt: "In the water during a night test" },
+  { src: rs26TeamCanopy, ratio: 0.75, category: "robosub", alt: "The team under the MIT Bengaluru canopy" },
+  { src: rs26CompetitionPool, ratio: 0.75, category: "robosub", alt: "The competition pool from the stands" },
+  { src: rs26Inspection, ratio: 0.564, category: "robosub", alt: "Event crew looking over Deuterium" },
+  { src: rs26SwappingCards, ratio: 0.666, category: "robosub", alt: "Meeting other teams at the venue" },
+  { src: rs26HotelRewire, ratio: 1.333, category: "robosub", alt: "Rewiring Deuterium on the hotel room floor" },
+  { src: rs26Layover, ratio: 0.75, category: "robosub", alt: "A selfie at the airport between flights" },
+  { src: rs26Explaining, ratio: 0.666, category: "robosub", alt: "Explaining the vehicle with both hands" },
+  { src: rs26CameraCheck, ratio: 2.228, category: "robosub", alt: "Checking the depth camera on a hotel bed" },
+  { src: rs26EveningOut, ratio: 0.75, category: "robosub", alt: "The team out in the evening" },
+  { src: rs26GoodCompany, ratio: 0.666, category: "robosub", alt: "Sharing a joke with another team" },
+  { src: rs26HullPacked, ratio: 1.779, category: "robosub", alt: "Hull and feet packed in a suitcase" },
+  { src: rs26ByThePool, ratio: 1.333, category: "robosub", alt: "Ready to dive at the competition pool" },
+  { src: rs26HullOnBed, ratio: 0.448, category: "robosub", alt: "Sealing work on the hull in the hotel room" },
+  { src: rs26WrappedHull, ratio: 2.228, category: "robosub", alt: "The hull wrapped for the flight" },
+  { src: rs26Packing, ratio: 0.75, category: "robosub", alt: "Packing up in the workshop" },
+  { src: rs26HotelDesk, ratio: 0.449, category: "robosub", alt: "The hotel desk as an electronics bench" },
+  { src: rs26Coast, ratio: 0.75, category: "robosub", alt: "The coast on a day off" },
+  { src: rs26HotelSelfie, ratio: 1.333, category: "robosub", alt: "Three of the team at the hotel" },
+  { src: rs26AirportNight, ratio: 0.449, category: "robosub", alt: "The airport terminal at night" },
   { src: robosubDepartureBengaluru, ratio: 0.75, category: "robosub", alt: "Team departing from Bengaluru airport with the AUV and equipment" },
   { src: robosubFlightToLa, ratio: 0.75, category: "robosub", alt: "Inflight map on the way to Los Angeles" },
   { src: robosubArrivalAirport, ratio: 0.75, category: "robosub", alt: "Team arriving in California with all the luggage" },

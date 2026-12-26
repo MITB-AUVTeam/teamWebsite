@@ -373,8 +373,15 @@
   .film-ruler { display: block; }
 }
 
-/* The vehicle taken apart, a line running to each part (--x, --y: a point on the picture, in
-   percent). Where there is no room at its sides the parts are listed below. */
+/* The landing page's vehicle starts from its first pose; without motion it shows only the last. */
+.turn-start { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .turn-start { display: block; }
+  .turn-end { opacity: 0; }
+}
+
+/* The vehicle taken apart, a line running from each name to its part (--x: how far across the
+   picture it runs level, --y: its row, both in percent; Leader.tsx draws the rest). Where there is no room at its sides the parts are listed below. */
 .parts-figure { position: relative; width: min(100%, 34rem); margin: 1rem auto 0; aspect-ratio: 1386 / 2033; }
 .parts-figure img { width: 100%; height: 100%; }
 .parts-whole { display: none; position: absolute; inset: 0; }
@@ -386,12 +393,11 @@
   .parts-whole { display: block; }
   .parts-apart { opacity: 0; }
 }
-@media (width >= 64rem) and (height >= 30rem) and (prefers-reduced-motion: no-preference) { .parts { margin-top: -13rem; } }
-.parts > ul { display: grid; gap: 3rem clamp(1.5rem, 4vw, 3rem); margin-top: 4rem; }
+.parts > ul { display: grid; gap: 2rem clamp(1.5rem, 4vw, 3rem); margin-top: 4rem; }
 @media (width >= 40rem) { .parts > ul { grid-template-columns: 1fr 1fr; } }
 @media (width >= 64rem) and (width < 80rem) { .parts > ul { grid-template-columns: repeat(3, 1fr); } }
 @media (width >= 80rem) {
-  .parts { position: relative; --w: min(clamp(32rem, 40vw, 40rem), var(--fit, 100vw)); margin-top: -13rem; }
+  .parts { position: relative; --w: min(clamp(32rem, 40vw, 40rem), var(--fit, 100vw)); margin-top: 3rem; }
   .parts-figure { width: var(--w); margin-top: 0; }
   .parts > ul { position: absolute; inset: 0 var(--gutter); display: block; margin: 0; }
   .parts li { position: absolute; top: calc(var(--y) * 1%); width: calc((100% - var(--w)) / 2 - 1rem); }
@@ -403,6 +409,7 @@
   .parts li[data-side="left"] > i { left: 0; width: calc(100% + 1rem + var(--w) * var(--x) / 100); transform-origin: right; }
   .parts li[data-side="right"] > i { right: 0; width: calc(100% + 1rem + var(--w) * (100 - var(--x)) / 100); transform-origin: left; }
 }
+@media (width >= 64rem) and (height >= 30rem) and (prefers-reduced-motion: no-preference) { .parts { margin-top: -13rem; } }
 
 /* Sponsors: the wall of logos. Tiles are placed by order: the institute is the largest, and the
    last is the open place. A new partner simply takes the next cell. */

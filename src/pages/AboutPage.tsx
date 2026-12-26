@@ -10,10 +10,10 @@ import { NEXT_MISSION } from "@/lib/mission";
 /** The opening staircase, in the order the work happens: from the whiteboard to the water. */
 const steps = [
   { name: "whiteboard", alt: "Two members planning at a whiteboard", at: "object-[82%_50%]", phone: false },
-  { name: "late-night", alt: "Two members working late over laptops", at: "object-[56%_50%]", phone: true },
-  { name: "hotel-electronics", alt: "Four members rewiring the vehicle on a hotel room floor", at: "object-[50%_50%]", phone: false },
-  { name: "hull-inside", alt: "The open aluminium hull with its first wires in place", at: "object-[42%_50%]", phone: true },
-  { name: "hull-test", alt: "Deuterium afloat in the test pool during a hull test", at: "object-[45%_50%]", phone: true },
+  { name: "hotel-electronics", alt: "Four members rewiring the vehicle on a hotel room floor", at: "object-[50%_50%]", phone: true },
+  { name: "camera-check", alt: "A laptop showing the depth camera’s view, wired to the open hull", at: "object-[50%_100%]", phone: false },
+  { name: "robosub-laptops", alt: "Members working on laptops under a canopy at RoboSub", at: "object-[42%_50%]", phone: true },
+  { name: "in-the-water", alt: "A team member holding Deuterium at the surface of the RoboSub pool", at: "object-[42%_50%]", phone: true },
 ];
 
 /** `month` counts from January 2025 and places the event on the ruler. */
@@ -26,7 +26,7 @@ const timeline: { date: string; month?: number; title: string; text: string; pho
   { date: "March 2026", month: 14, title: "Full-system hardware testing", text: "Integrated power distribution, sensors and computers for full-system dry tests." },
   { date: "1 April 2026", month: 15, title: "RoboSub registration", text: "Registered for the international RoboSub competition in California." },
   { date: "June 2026", month: 17, title: "Vehicle completed", text: "Finalised the navigation algorithms, object detection and path planning pipelines.", photo: "mapping", alt: "A screen showing the pool floor mapped in 3D by the vehicle’s cameras" },
-  { date: "11–17 July 2026", month: 18, title: "RoboSub 2026", text: "Competed at the international RoboSub arena, demonstrating autonomous tasks under water.", photo: "robosub-team", alt: "The team in purple jerseys behind Deuterium at the RoboSub 2026 team village" },
+  { date: "11–17 July 2026", month: 18, title: "RoboSub 2026", text: "Competed at the international RoboSub arena, demonstrating autonomous tasks under water.", photo: "robosub-run", alt: "Team members on the pool deck during RoboSub 2026, two of them lying at the water’s edge" },
   { date: "Next", title: NEXT_MISSION.name, text: `${NEXT_MISSION.place}.` },
 ];
 const MONTHS = 18;
@@ -134,7 +134,7 @@ export default function AboutPage() {
       </section>
 
       <section aria-labelledby="why" className="wrap section grid-12 gap-y-12">
-        <Photo name="poolside" alt="Team members at the poolside, holding the tether during a test" ratio="4 / 5" sizes="(width >= 48rem) 42vw, 100vw" imgClassName="object-[30%_50%]" className="col-span-full md:col-span-5" />
+        <Photo name="hull-packed" alt="Deuterium’s aluminium hull and feet packed into a suitcase" ratio="4 / 5" sizes="(width >= 48rem) 42vw, 100vw" className="col-span-full md:col-span-5" />
         <div className="col-span-full flex flex-col justify-between gap-16 md:col-span-6 md:col-start-7">
           <div>
             <h2 id="why" className="text-heading">Real problems, on a real budget</h2>
@@ -160,7 +160,7 @@ export default function AboutPage() {
             Meet the team <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
         </div>
-        <Photo name="group" alt="Nine team members standing arm in arm against an orange tiled wall" ratio="2400 / 1044" className="max-sm:!aspect-[4/3]" />
+        <Photo name="robosub-group" alt="Seven team members in purple jerseys at the William Woollett Jr. Aquatics Center, the RoboSub venue" ratio="1920 / 835" className="max-sm:!aspect-[4/3]" />
       </section>
     </div>
   );

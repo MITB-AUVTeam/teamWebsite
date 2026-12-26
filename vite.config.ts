@@ -47,9 +47,13 @@ function seo(siteUrl: string | undefined): Plugin {
   };
 }
 
+// The folder as Windows spells it: a terminal opened on `c:` instead of `C:` breaks import.meta.glob
+const root = fs.realpathSync.native(__dirname);
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   return {
+    root,
     plugins: [
       react(),
       tailwindcss(),
@@ -57,13 +61,8 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src'),
+        '@': path.resolve(root, 'src'),
       },
-    },
-    server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
     },
   };
 });

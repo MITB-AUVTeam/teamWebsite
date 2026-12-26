@@ -64,7 +64,7 @@ export default function GalleryPage() {
             <div key={c} className="flex min-w-0 flex-1 flex-col gap-2 md:gap-4">
               {col.map((item) =>
                 isVideo(item.src) ? (
-                  <Clip key={item.src} title={item.alt} src={item.src} poster={posters[item.src]} />
+                  <Clip key={item.src} title={item.alt} src={item.src} poster={posters[item.src] ?? thumbOf(item.src)} />
                 ) : (
                   <button key={item.src} type="button" onClick={() => setOpen(stills.indexOf(item))} aria-label={`Open photograph: ${item.alt}`} className="block w-full bg-plate">
                     <img src={thumbOf(item.src)} alt={item.alt} loading="lazy" decoding="async" style={{ aspectRatio: `1 / ${item.ratio}` }} className="w-full object-cover" />

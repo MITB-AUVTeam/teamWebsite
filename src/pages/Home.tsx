@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { afterIntro, pageReady } from "@/lib/intro";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { turntable } from "@/lib/turntable";
+import { Leader, type Target } from "@/components/Leader";
 import { photo } from "@/lib/photos";
 import { Photo } from "@/components/Photo";
 import { PhotoRows } from "@/components/PhotoRows";
@@ -17,20 +18,25 @@ const areas = [
     slug: "management",
     name: "Management and design",
     summary: "Sponsorships, outreach, events, branding and media.",
-    photo: "late-night",
-    alt: "Two team members working late over laptops",
+    photo: "robosub-talk",
+    alt: "A team member talking with people from other teams at RoboSub",
     to: "/team#management",
   },
 ];
 
 /** Parts named on the vehicle itself: the anchor point on the still, in percent, and which margin the label sits in. */
-const callouts = [
-  { label: "Ten toggle clamps", x: 23.4, y: 17.5, side: "left" },
-  { label: "Clear acrylic lid", x: 18.6, y: 27, side: "left" },
-  { label: "T200 thruster, one of eight", x: 8, y: 37.5, side: "left" },
-  { label: "Laser-welded aluminium hull", x: 83, y: 41.6, side: "right" },
-  { label: "Forward camera window", x: 84.8, y: 57, side: "right" },
-] as const;
+// From top to bottom, a left one and a right one in turn: each pair shares a row.
+const callouts: (Target & { label: string })[] = [
+  { label: "Ten toggle clamps", x: 23.6, y: 18 },
+  { label: "Clear acrylic lid", x: 70, y: 27.8, knee: 77 },
+  { label: "Four angled thrusters", x: 8.2, y: 37 },
+  { label: "Thruster mounts", x: 83.5, y: 44, knee: 93 },
+  { label: "Four upright thrusters", x: 18.2, y: 48, knee: 11 },
+  { label: "Forward camera window", x: 83.4, y: 58 },
+  { label: "Laser-welded aluminium hull", x: 43.5, y: 65.5, knee: 38 },
+  { label: "Four feet", x: 77.8, y: 75 },
+];
+const rows = [18, 37, 58, 75];
 
 const headline = ["Dimensions", "Mass", "Propulsion", "Vision"].map((l) => deuterium.specs.find((s) => s.label === l)!);
 const short: Record<string, string> = { Propulsion: "8 × T200 thrusters" };
@@ -62,20 +68,24 @@ export function Home() {
           { clipPath: () => `inset(0px ${gsap.getProperty("[data-margin]", "paddingLeft")}px)` },
           { clipPath: "inset(0px 0px)", ease: "none", scrollTrigger: { trigger: "[data-hero]", start: "clamp(top 60%)", end: "top 10%", scrub: true, invalidateOnRefresh: true } },
         );
-        gsap.from("[data-turn]", { scale: 0.78, ease: "none", scrollTrigger: { trigger: "[data-figure]", start: "top bottom", end: "center center", scrub: true } });
         return cancel;
       });
-      // Deuterium turns with the scroll, with half the frames on smaller screens. Where there is room for the labels it is also
+      // Deuterium turns and grows with the scroll, with half the frames on smaller screens. Where there is room for the labels it is also
       // held in place: it finishes its turn, then each part is pointed out.
       const motion = "(prefers-reduced-motion: no-preference)";
       const labels = "(prefers-reduced-motion: no-preference) and (min-width: 80rem) and (min-height: 45rem)";
       mm.add({ motion, labels }, (context) => {
         if (!context.conditions?.motion) return;
         const figure = root.current!.querySelector<HTMLElement>("[data-turn]")!;
-        const table = turntable(figure, { frames: () => import("@/lib/turn-frames").then((m) => (context.conditions?.labels ? m.frames : m.frames.filter((_, i) => i % 2 === 0))), last: figure.querySelector("img")! });
+        const table = turntable(figure, { frames: () => import("@/lib/turn-frames").then((m) => (context.conditions?.labels ? m.frames : m.frames.filter((_, i) => i % 2 === 0))), first: figure.querySelector<HTMLElement>(".turn-start")!, last: figure.querySelector<HTMLElement>(".turn-end")! });
+        table.turn(0);
         const at = { turn: 0 };
+        // Turning and growing are one movement: they start and finish together.
         const turn = (end: string | (() => number)) =>
-          gsap.to(at, { turn: 1, ease: "none", onUpdate: () => table.turn(at.turn), scrollTrigger: { trigger: "[data-figure]", start: "top 90%", end, scrub: true } });
+          gsap
+            .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: "[data-figure]", start: "top bottom", end, scrub: true } })
+            .to(at, { turn: 1, onUpdate: () => table.turn(at.turn) }, 0)
+            .from(figure, { scale: 0.7 }, 0);
         if (!context.conditions.labels) {
           turn("center 35%");
           return table.stop;
@@ -83,9 +93,15 @@ export function Home() {
         const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { id: "labels", trigger: "[data-figure]", start: "center 54%", end: "+=950", pin: true, scrub: true } });
         turn(() => ScrollTrigger.getById("labels")!.start + 300);
         tl.to({}, { duration: 3 }); // the rest of the turn
-        gsap.utils.toArray<HTMLElement>("[data-callout]").forEach((c) => {
-          const [line, label] = [c.querySelector(".h-px"), c.querySelector(".shrink-0")];
-          tl.from(line, { scaleX: 0, transformOrigin: c.dataset.callout === "left" ? "right" : "left", duration: 1 }).from(label, { autoAlpha: 0, duration: 0.5 }, "-=0.25");
+        // Each pair is pointed out together.
+        const pairs = gsap.utils.toArray<HTMLElement>("[data-callout]");
+        rows.forEach((_, r) => {
+          const pair = pairs.slice(r * 2, r * 2 + 2);
+          const find = (what: string) => pair.flatMap((c) => [...c.querySelectorAll(what)]);
+          const from = (_: number, el: Element) => (el.closest("[data-callout='left']") ? "right" : "left");
+          tl.from(find("[data-line]"), { scaleX: 0, transformOrigin: from, duration: 1 }).from(find("[data-label]"), { autoAlpha: 0, duration: 0.5 }, "-=0.25");
+          const tips = find("[data-leader]");
+          if (tips.length) tl.from(tips, { scaleX: 0, duration: 0.4 }, "<-0.95");
         });
         tl.to({}, { duration: 0.8 });
         return table.stop;
@@ -133,11 +149,10 @@ export function Home() {
           </Link>
         </div>
         <Photo
-          name="poolside"
-          alt="Team members at the poolside, holding the tether during a test"
+          name="swimming-out"
+          alt="A team member swimming out to Deuterium in the RoboSub competition pool"
           ratio="4 / 5"
           sizes="(width >= 64rem) 32vw, 100vw"
-          imgClassName="object-[30%_50%]"
           className="col-span-full sm:col-span-3 md:col-span-7 lg:col-span-4 lg:col-start-9"
         />
       </section>
@@ -160,23 +175,30 @@ export function Home() {
                 width={1560}
                 height={1368}
                 loading="lazy"
-                className="h-auto w-full"
+                className="turn-end h-auto w-full"
               />
+              <img src={photo("deuterium-start").src} alt="" width={1000} height={876} className="turn-start" />
               <canvas aria-hidden="true" className="absolute inset-0 h-full w-full opacity-0" />
             </div>
-            {callouts.map((c) => (
-              <div
-                key={c.label}
-                data-callout={c.side}
-                aria-hidden="true"
-                className="pointer-events-none absolute hidden items-center xl:flex"
-                style={c.side === "left" ? { right: `${100 - c.x}%`, top: `${c.y}%`, left: "-34%" } : { left: `${c.x}%`, top: `${c.y}%`, right: "-34%" }}
-              >
-                {c.side === "left" && <span className="shrink-0 pr-4 text-[0.9375rem]">{c.label}</span>}
-                <span className="h-px flex-1 bg-ink" />
-                {c.side === "right" && <span className="shrink-0 pl-4 text-[0.9375rem]">{c.label}</span>}
-              </div>
-            ))}
+            {callouts.map((c, i) => {
+              const row = rows[Math.floor(i / 2)];
+              const end = c.knee ?? c.x;
+              const left = i % 2 === 0;
+              return (
+                <div key={c.label} data-callout={left ? "left" : "right"} aria-hidden="true" className="pointer-events-none">
+                  <div
+                    className={`absolute hidden h-0 items-center xl:flex ${left ? "" : "flex-row-reverse"}`}
+                    style={left ? { left: "-34%", right: `${100 - end}%`, top: `${row}%` } : { left: `${end}%`, right: "-34%", top: `${row}%` }}
+                  >
+                    <span data-label className={`shrink-0 text-[0.9375rem] ${left ? "pr-4" : "pl-4"}`}>
+                      {c.label}
+                    </span>
+                    <span data-line className="h-px flex-1 bg-ink" />
+                  </div>
+                  <Leader {...c} row={row} ratio={1368 / 1560} />
+                </div>
+              );
+            })}
           </div>
 
           <p className="mx-auto mt-8 max-w-[34rem] text-center text-[0.9375rem] text-muted">{deuterium.modelNote}</p>
@@ -203,8 +225,8 @@ export function Home() {
       <section aria-labelledby="record" className="on-dark bg-deep text-paper">
         <div className="wrap section grid-12 items-end gap-y-14">
           <Photo
-            name="robosub-team"
-            alt="The team in purple jerseys with Deuterium on a cart at the RoboSub 2026 team village"
+            name="robosub-table"
+            alt="The team in purple jerseys and event crew in blue, standing behind Deuterium at RoboSub 2026"
             ratio="4 / 3"
             sizes="(width >= 64rem) 58vw, 100vw"
             className="col-span-full bg-deep-line lg:col-span-7"

@@ -47,7 +47,7 @@ function touchRules(lenis: () => Lenis | undefined) {
 }
 
 /**
- * Lenis smooths the wheel and touch alike; GSAP's ticker drives it, so scroll and animation share
+ * Lenis smooths the wheel, touch and keys alike; GSAP's ticker drives it, so scroll and animation share
  * a frame on every device. autoToggle pauses it while a dialog holds the page still. Lenis turns
  * its own smoothing off for visitors who ask for reduced motion.
  */
@@ -56,7 +56,8 @@ export function SmoothScroll() {
   const [options] = useState(() => ({
     autoRaf: false,
     autoToggle: true,
-    lerp: 0.11,
+    lerp: 0.07, // soft enough that separate clicks of a mouse wheel join into one movement
+    smoothKeyboard: true,
     syncTouch: true,
     syncTouchLerp: SETTLE,
     touchInertiaExponent: 1,

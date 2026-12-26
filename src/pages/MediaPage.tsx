@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Search } from "lucide-react";
 import { Query } from "@lucasmarkes/hairline/react";
-import introPoster from "@/assets/site/hotel-electronics-1200.webp";
+import introPoster from "@/assets/site/robosub-team-1800.webp";
 import { PageIntro } from "@/components/PageIntro";
 import { FilterBar } from "@/components/FilterBar";
 import { LineFigure } from "@/components/LineFigure";

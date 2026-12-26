@@ -2,7 +2,11 @@ import { useRef, type CSSProperties } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { photo } from "@/lib/photos";
 import { turntable } from "@/lib/turntable";
+import { Leader } from "@/components/Leader";
 import type { VehiclePart } from "@/data/vehicles";
+
+/** The height of a pair of labels, in percent of the picture. */
+const rowOf = (i: number) => 8 + 16 * Math.floor(i / 2);
 
 /** Deuterium taken apart, rendered from the team's CAD model, with a line to each part that is explained. */
 export function ExplodedVehicle({ parts }: { parts: VehiclePart[] }) {
@@ -21,14 +25,14 @@ export function ExplodedVehicle({ parts }: { parts: VehiclePart[] }) {
         const figure = stage.querySelector<HTMLElement>("[data-sequence]")!;
         const table = turntable(figure, {
           frames: () => import("@/lib/part-frames").then((m) => (wide ? m.frames : m.frames.filter((_, i) => i % 2 === 0))),
-          first: stage.querySelector<HTMLElement>(".parts-whole"),
+          first: stage.querySelector<HTMLElement>(".parts-whole")!,
           last: stage.querySelector<HTMLElement>(".parts-apart")!,
-          soon: wide,
         });
         const names = gsap
           .timeline({ paused: true })
-          .from("[data-line]", { scaleX: 0, duration: 0.5, stagger: 0.05 })
-          .from("[data-part]", { opacity: 0, y: 12, duration: 0.4, stagger: 0.05 }, 0.1);
+          .from("[data-leader]", { scaleX: 0, duration: 0.3, stagger: 0.03 })
+          .from("[data-line]", { scaleX: 0, duration: 0.5, stagger: 0.03 }, 0.15)
+          .from("[data-part]", { opacity: 0, y: 12, duration: 0.4, stagger: 0.03 }, 0.25);
         // Held once the whole figure stands between the navigation and the foot of the window.
         const hold = ScrollTrigger.create({ trigger: figure, start: "center center+=32", end: wide ? "+=900" : "+=700", pin: stage });
         const at = { k: 0 };
@@ -52,7 +56,7 @@ export function ExplodedVehicle({ parts }: { parts: VehiclePart[] }) {
   return (
     <div ref={root} data-still className="parts wrap">
       <div data-sequence className="parts-figure">
-        <img src={photo("deuterium-whole").src} alt="" width={900} height={1320} loading="lazy" className="parts-whole" />
+        <img src={photo("deuterium-whole").src} alt="" width={900} height={1320} className="parts-whole" />
         <canvas aria-hidden="true" className="absolute inset-0 h-full w-full opacity-0" />
         <img
           {...photo("deuterium-apart")}
@@ -62,10 +66,13 @@ export function ExplodedVehicle({ parts }: { parts: VehiclePart[] }) {
           height={2033}
           className="parts-apart"
         />
+        {parts.map((p, i) => (
+          <Leader key={p.name} {...p} row={rowOf(i)} ratio={2033 / 1386} />
+        ))}
       </div>
       <ul>
-        {parts.map((p) => (
-          <li key={p.name} data-side={p.side} style={{ "--x": p.x, "--y": p.y } as CSSProperties}>
+        {parts.map((p, i) => (
+          <li key={p.name} data-side={i % 2 ? "right" : "left"} style={{ "--x": p.knee ?? p.x, "--y": rowOf(i) } as CSSProperties}>
             <i data-line aria-hidden="true" />
             <div data-part>
               <h2 className="text-[1.1875rem] leading-snug tracking-[-0.01em] xl:pb-2">{p.name}</h2>

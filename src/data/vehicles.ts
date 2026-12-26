@@ -1,3 +1,4 @@
+import type { Target } from "@/components/Leader";
 import type { Spec } from "@/components/SpecTable";
 import deuteriumClip from "@/assets/site/deuterium-test-run.mp4";
 import deuteriumPoster from "@/assets/site/deuterium-test-run.webp";
@@ -14,13 +15,10 @@ export interface SystemPoint {
 }
 
 /** A part named on the vehicle taken apart. */
-export interface VehiclePart {
+/** Listed from top to bottom, a left one and a right one in turn: each pair shares a row beside the picture. */
+export interface VehiclePart extends Target {
   name: string;
   detail: string;
-  /** Where its line ends on the picture, in percent, and the side its words stand on. */
-  x: number;
-  y: number;
-  side: "left" | "right";
 }
 
 export interface Vehicle {
@@ -47,9 +45,9 @@ export const deuterium: Vehicle = {
   tagline: "Prototype 1, competed at RoboSub 2026",
   description:
     "Our first autonomous vehicle. Built on what Hydrogen taught us, it is highly modular, with ample room to house every essential board safely.",
-  photo: "deuterium",
-  photoAlt: "Deuterium at the edge of the test pool, seen from above and to one side",
-  aspect: "982 / 877",
+  photo: "deuterium-robosub",
+  photoAlt: "Deuterium in the RoboSub pool, held at the surface by a team member",
+  aspect: "960 / 857",
   specs: [
     { label: "Dimensions", value: "620 × 400 × 250 mm" },
     { label: "Mass", value: "20 kg" },
@@ -65,11 +63,18 @@ export const deuterium: Vehicle = {
   ],
   modelNote: "Shown here is the current design, with eight thrusters. The vehicle in our photographs competed at RoboSub 2026 with five.",
   parts: [
-    { x: 79, y: 19.8, side: "right", name: "Clear lid", detail: "One sheet of transparent acrylic, held down by ten toggle clamps, so the hull opens quickly and everything inside stays in view." },
-    { x: 72.5, y: 39.2, side: "right", name: "Electronics bay", detail: "Two batteries, two Nvidia Jetson Orin Nanos and a speed controller for each thruster, on one perforated floor." },
-    { x: 48, y: 87, side: "left", name: "Two camera windows", detail: "One ZED 2i depth camera looks ahead and a second looks down, each through its own sealed window." },
-    { x: 24.5, y: 59.2, side: "left", name: "Pressure hull", detail: "Laser-cut aluminium, laser-welded into a single structure, with room inside to keep every board dry." },
-    { x: 95.6, y: 70, side: "right", name: "Thrusters", detail: "Eight T200s: four angled at the corners to move and turn, four upright along the sides to hold depth and attitude." },
+    { x: 24, y: 8, name: "Toggle clamps", detail: "Ten of them hold the lid down, so the hull opens quickly." },
+    { x: 79, y: 19.4, knee: 88, name: "Clear lid", detail: "One sheet of transparent acrylic keeps everything inside in view." },
+    { x: 26.4, y: 35.5, knee: 17, name: "Power boards", detail: "Battery management, copper bus bars and a speed controller for each thruster." },
+    { x: 62.3, y: 34, knee: 74, name: "Batteries", detail: "Two lithium-ion packs, side by side." },
+    { x: 26.4, y: 48.4, knee: 18, name: "Perforated floor", detail: "One raised grid carries the batteries and every board." },
+    { x: 70.5, y: 40, name: "Computers", detail: "Two Nvidia Jetson Orin Nanos, for seeing and deciding." },
+    { x: 24.8, y: 58.7, knee: 20, name: "Pressure hull", detail: "Laser-cut aluminium, laser-welded into a single structure." },
+    { x: 81.2, y: 69, knee: 90, name: "Thruster mounts", detail: "Brackets hold the thrusters clear of the hull." },
+    { x: 11, y: 72, name: "Upright thrusters", detail: "Four T200s along the sides hold depth and attitude." },
+    { x: 95.2, y: 72, name: "Angled thrusters", detail: "Four T200s at the corners move and turn the vehicle." },
+    { x: 24.3, y: 83.5, knee: 18, name: "Feet", detail: "Four feet keep the hull clear of the ground." },
+    { x: 80, y: 81.6, knee: 88, name: "Cameras and windows", detail: "One ZED 2i depth camera looks ahead and one looks down, each through a sealed window." },
   ],
   clip: { title: "Deuterium manoeuvring in the test pool", src: deuteriumClip, poster: deuteriumPoster },
 };
@@ -131,7 +136,7 @@ export const disciplines = [
     summary: "Perception, mission planning and control, running on board without a pilot.",
     detail:
       "ROS 2 connects the stack. YOLOv8 models detect objects through two ZED 2i stereo cameras, behaviour trees plan the mission, and cascaded PID and LQR loops hold the vehicle steady. Missions are rehearsed in a Gazebo simulation before they reach the pool.",
-    photo: "mapping",
-    alt: "A screen showing the tiled test pool reconstructed as a 3D map",
+    photo: "camera-check",
+    alt: "A laptop showing the depth camera's view, wired to Deuterium's open hull",
   },
 ];
