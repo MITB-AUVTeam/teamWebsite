@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLenis } from "lenis/react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { ScrollTrigger } from "@/lib/motion";
 
 // Anchors kept working from the previous site and from links shared elsewhere.
 const ALIASES: Record<string, string> = { design: "tdr" };
@@ -49,15 +50,30 @@ export default function ScrollToTop() {
       settled.current = pathname;
       return true;
     };
-    if (show()) return;
-    // Pages load on demand, so on a slow connection the section can take seconds to exist.
-    // Wait for it, unless the visitor starts scrolling first.
     const stop = new AbortController();
-    const observer = new MutationObserver(() => show() && stop.abort());
-    stop.signal.addEventListener("abort", () => observer.disconnect());
-    observer.observe(document.body, { childList: true, subtree: true });
-    for (const type of ["wheel", "touchmove", "keydown"]) {
+    const arriving = settled.current !== pathname;
+    for (const type of ["wheel", "touchmove", "keydown", "pointerdown"]) {
       window.addEventListener(type, () => stop.abort(), { signal: stop.signal, passive: true });
+    }
+    // Sections held during the scroll make a new page longer once it has been measured, a moment after
+    // it appears. Aim again then, unless the visitor has started scrolling.
+    const again = () => {
+      settled.current = null;
+      show();
+    };
+    const found = () => {
+      if (!show()) return false;
+      if (!arriving) return true;
+      ScrollTrigger.addEventListener("refresh", again);
+      stop.signal.addEventListener("abort", () => ScrollTrigger.removeEventListener("refresh", again));
+      window.setTimeout(() => stop.abort(), 3000);
+      return true;
+    };
+    if (!found()) {
+      // Pages load on demand, so on a slow connection the section can take seconds to exist.
+      const observer = new MutationObserver(() => found() && observer.disconnect());
+      stop.signal.addEventListener("abort", () => observer.disconnect());
+      observer.observe(document.body, { childList: true, subtree: true });
     }
     return () => stop.abort();
   }, [pathname, hash, key]);

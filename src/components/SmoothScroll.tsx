@@ -10,8 +10,8 @@ function Sync() {
   return null;
 }
 
-// Touches that stay with the browser: dialogs and the menu, form fields, and rows that scroll sideways.
-const OWN_SCROLL = "dialog, [role='dialog'], input, textarea, select, pre, .no-scrollbar";
+// Touches that stay with the browser: dialogs and the menu, form fields, rows that scroll sideways and parts that turn.
+const OWN_SCROLL = "dialog, [role='dialog'], input, textarea, select, pre, .no-scrollbar, .turns";
 // How quickly a flick settles, as a share of the way per 60th of a second.
 const SETTLE = 0.05;
 

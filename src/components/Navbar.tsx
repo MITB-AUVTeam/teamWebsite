@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import { Photo } from "@/components/Photo";
-import { vehicles } from "@/data/vehicles";
+import { disciplines, vehicles } from "@/data/vehicles";
 import mark from "@/assets/site/mark.webp";
 
 const LINKS = [
@@ -75,6 +75,15 @@ function VehiclesMenu({ children }: { children: ReactNode }) {
                   <span className="mt-1 block text-[0.9375rem] leading-snug text-muted">{v.tagline}</span>
                 </span>
               </Link>
+              {v.slug === "deuterium" && (
+                <ul aria-label="Inside Deuterium" className="mt-4 flex gap-6 text-[0.9375rem]">
+                  {disciplines.map((d) => (
+                    <li key={d.slug}>
+                      <Link to={`/vehicles/deuterium/${d.slug}`} onClick={() => setOpen(false)} className="draw block py-1">{d.name}</Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
           <li className="flex flex-col items-start justify-center gap-3 text-[0.9375rem]">
@@ -187,6 +196,15 @@ export function Navbar() {
                     {vehicles.map((v) => (
                       <Link key={v.slug} to={`/vehicles/${v.slug}`} onClick={() => menu.current?.close()} className="flex min-h-11 items-center underline decoration-1 underline-offset-4">
                         {v.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+                {l.to === "/vehicles" && (
+                  <div className="-mt-2.5 flex gap-6 pb-2.5 text-deep-muted">
+                    {disciplines.map((d) => (
+                      <Link key={d.slug} to={`/vehicles/deuterium/${d.slug}`} onClick={() => menu.current?.close()} className="flex min-h-11 items-center underline decoration-1 underline-offset-4">
+                        {d.name}
                       </Link>
                     ))}
                   </div>

@@ -14,7 +14,6 @@ export interface SystemPoint {
   detail: string;
 }
 
-/** A part named on the vehicle taken apart. */
 /** Listed from top to bottom, a left one and a right one in turn: each pair shares a row beside the picture. */
 export interface VehiclePart extends Target {
   name: string;
@@ -126,7 +125,7 @@ export const disciplines = [
     name: "Electrical",
     summary: "Power distribution, battery systems, sensors and hydrophones made in-house.",
     detail:
-      "A dual-bus architecture keeps high-current thruster loads away from sensitive logic. Each hydrophone has its own RP2350 microcontroller, and the array compares arrival times to find an acoustic pinger. A leak, a pulled magnet or an unresponsive computer cuts power through the kill switch.",
+      "A dual-bus architecture keeps high-current thruster loads away from sensitive logic. Each hydrophone has its own RP2350 microcontroller, and the array compares arrival times to find an acoustic pinger. A magnet on the outside of the hull lets a diver cut power to the thrusters.",
     photo: "hydrophone-pcb",
     alt: "Close view of the team's green hydrophone circuit board",
   },

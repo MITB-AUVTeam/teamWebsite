@@ -24,6 +24,7 @@ const page = (load: () => Promise<{ default: ComponentType }>) => {
 const AboutPage = page(() => import("@/pages/AboutPage"));
 const VehiclesPage = page(() => import("@/pages/VehiclesPage"));
 const VehiclePage = page(() => import("@/pages/VehiclePage"));
+const SubsystemPage = page(() => import("@/pages/SubsystemPage"));
 const TeamPage = page(() => import("@/pages/TeamPage"));
 const GalleryPage = page(() => import("@/pages/GalleryPage"));
 const MediaPage = page(() => import("@/pages/MediaPage"));
@@ -68,6 +69,7 @@ export default function App() {
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/vehicles" element={<VehiclesPage />} />
                 <Route path="/vehicles/:slug" element={<VehiclePage />} />
+                <Route path="/vehicles/deuterium/:subsystem" element={<SubsystemPage />} />
                 <Route path="/team" element={<TeamPage />} />
                 <Route path="/gallery" element={<GalleryPage />} />
                 <Route path="/media" element={<MediaPage />} />

@@ -13,7 +13,7 @@ import { portraitOf, team } from "@/data/team";
 import { deuterium, disciplines } from "@/data/vehicles";
 
 const areas = [
-  ...disciplines.map((d) => ({ ...d, to: `/vehicles/deuterium#${d.slug}` })),
+  ...disciplines.map((d) => ({ ...d, to: `/vehicles/deuterium/${d.slug}` })),
   {
     slug: "management",
     name: "Management and design",

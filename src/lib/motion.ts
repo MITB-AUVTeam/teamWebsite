@@ -52,7 +52,7 @@ function reveal(els: HTMLElement[], hide: (el: HTMLElement) => void, play: (batc
 
 /**
  * The motion every page shares, found by what an element is rather than by per-page code:
- * headings, photographs (.frame), list and table rows, and the intro beside a title.
+ * headings, photographs (.frame) and other plates ([data-open]), list and table rows, and the intro beside a title.
  * Anything inside [data-still] keeps its place.
  */
 export function animatePage(root: HTMLElement) {
@@ -64,7 +64,7 @@ export function animatePage(root: HTMLElement) {
   else all("h1").forEach((el) => riseLines(el));
 
   const stopHeadings = reveal(
-    all("h2.text-heading, h2.text-title"),
+    all("h2.text-heading, h2.text-title, h2[data-rise]"),
     (el) => gsap.set(el, { opacity: 0 }),
     (batch) => batch.forEach((el) => riseLines(el)),
   );
@@ -72,7 +72,7 @@ export function animatePage(root: HTMLElement) {
   // Photographs open upwards, and drift inside their frame while they cross the window.
   const frames = all(".frame");
   const stopFrames = reveal(
-    frames,
+    [...frames, ...all("[data-open]")],
     (el) => gsap.set(el, { clipPath: "inset(25% 0% 0% 0%)" }),
     (batch) => gsap.fromTo(batch, { clipPath: "inset(25% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, stagger: { amount: 0.1 }, clearProps: "clipPath" }),
   );

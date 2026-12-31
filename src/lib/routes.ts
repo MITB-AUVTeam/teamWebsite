@@ -21,6 +21,18 @@ export const ROUTES: Record<string, RouteMeta> = {
     title: "Deuterium | AUV-MITB",
     description: "Deuterium, our autonomous underwater vehicle for RoboSub 2026, taken apart: hull, electronics, thrusters, specification and technical design report.",
   },
+  "/vehicles/deuterium/mechanical": {
+    title: "Mechanical, Deuterium | AUV-MITB",
+    description: "Deuterium's mechanical parts in 3D: aluminium hull, acrylic lid, toggle clamps, ballast, thruster mounts, torpedo launcher and marker dropper.",
+  },
+  "/vehicles/deuterium/electrical": {
+    title: "Electrical, Deuterium | AUV-MITB",
+    description: "Deuterium's electrical parts in 3D: batteries, speed controllers, T200 thrusters and sensors, with the hydrophones, kill switch and wiring.",
+  },
+  "/vehicles/deuterium/software": {
+    title: "Software, Deuterium | AUV-MITB",
+    description: "Deuterium's computer and depth cameras in 3D, and what runs on them: object detection, mission planning, simulation and control.",
+  },
   "/vehicles/hydrogen": {
     title: "Hydrogen | AUV-MITB",
     description: "Hydrogen, our remotely operated first prototype: its systems, specification and pool footage.",

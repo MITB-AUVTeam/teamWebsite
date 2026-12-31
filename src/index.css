@@ -184,7 +184,8 @@
   a[href], button:not(:disabled), summary, select, .scroll-rail { cursor: var(--cursor-point); }
   :is(input, textarea):not(:disabled), p:not(:is(a, button) *) { cursor: var(--cursor-text); }
   .scroll-thumb { cursor: var(--cursor-open); }
-  .scroll-rail[data-dragging], .scroll-rail[data-dragging] * { cursor: var(--cursor-closed); }
+  .turns { cursor: var(--cursor-open); }
+  .turns[data-dragging], .scroll-rail[data-dragging], .scroll-rail[data-dragging] * { cursor: var(--cursor-closed); }
 }
 
 /* The click (components/ClickMark.tsx): five ticks flick out over the point, left to right.
@@ -379,6 +380,11 @@
   .turn-start { display: block; }
   .turn-end { opacity: 0; }
 }
+
+/* A part that can be turned (PartView.tsx): a sideways finger turns it, up and down scrolls the page. */
+.turns { touch-action: pan-y; }
+/* The renderer has no contrast control; this brings the live model to the look of the still renders. */
+.turns canvas { filter: contrast(1.2) brightness(0.95) saturate(1.2); }
 
 /* The vehicle taken apart, a line running from each name to its part (--x: how far across the
    picture it runs level, --y: its row, both in percent; Leader.tsx draws the rest). Where there is no room at its sides the parts are listed below. */

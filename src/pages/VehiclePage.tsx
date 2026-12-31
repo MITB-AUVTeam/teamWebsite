@@ -46,6 +46,9 @@ function Inside() {
             <div className={cn("col-span-full md:col-span-5", i % 2 === 1 ? "md:col-start-1" : "md:col-start-8")}>
               <h3 className="text-[clamp(1.5rem,2.4vw,2.25rem)] leading-tight tracking-[-0.022em]">{d.name}</h3>
               <p className="mt-4 max-w-[34rem] text-muted">{d.detail}</p>
+              <Link to={`/vehicles/deuterium/${d.slug}`} className="link mt-6">
+                {d.name} parts in 3D <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
             </div>
           </article>
         ))}
